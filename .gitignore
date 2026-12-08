@@ -1,0 +1,10 @@
+# IDE metadata
+.idea/
+*.iml
+
+# Python / build leftovers
+__pycache__/
+*.pyc
+*.rej
+*.orig
+*~
