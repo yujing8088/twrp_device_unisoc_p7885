@@ -1,9 +1,9 @@
-# OrangeFox device tree for ZTE 7552N / p7885
+# TWRP/OrangeFox device tree for China Mobile eCloudPad25PDC (p7885)
 
-fork from https://github.com/byf3332/ZTE-7552N-p7885-devicetree
+Based on the Unisoc UMS9620 device tree by byf3332 (ZTE 7552N template), adapted for the China Mobile eCloudPad25PDC.
 
 This repository contains the OrangeFox Recovery (TWRP-based, fox_12.1 / R12)
-device tree for the ZTE 7552N (`p7885`, `ums9620_2h10`).
+device tree for the China Mobile eCloudPad25PDC tablet (`p7885`, `uis7885_2h10`, Unisoc UMS9620 / P7885).
 
 ## Status
 
@@ -17,10 +17,10 @@ Known limitations are listed in [Known Issues](#known-issues).
 
 | Component | Value |
 | --- | --- |
-| Device | ZTE 7552N |
-| Product | p7885 |
+| Device | China Mobile eCloudPad25PDC |
+| Product | eCloudPad25PDC (`p7885`) |
 | Platform | Unisoc UMS9620 |
-| Board | ums9620_2h10 |
+| Board | uis7885_2h10 (platform ums9620) |
 | Android version | Android 13 |
 | Architecture | arm64 |
 | Partition scheme | A/B |

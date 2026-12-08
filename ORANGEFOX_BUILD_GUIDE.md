@@ -1,10 +1,10 @@
-# OrangeFox 构建指南 — ZTE 7552N (p7885)
+# OrangeFox 构建指南 — 中国移动 eCloudPad25PDC (p7885)
 
 ## 设备信息
 
 | 项目 | 值 |
 |---|---|
-| 设备 | ZTE 畅行60 (7552N) |
+| 设备 | 中国移动 云平板 (eCloudPad25PDC) |
 | 代号 | p7885 |
 | 平台 | Unisoc UMS9620 (Tanggula T760) |
 | Android | 13 |
@@ -64,7 +64,7 @@ cd sync
 
 ```bash
 cd ~/fox_12.1
-git clone https://github.com/byf3332/ZTE-7552N-p7885-devicetree.git device/unisoc/p7885
+git clone https://github.com/yujing8088/twrp_device_unisoc_p7885.git device/unisoc/p7885
 ```
 
 > 如果你对设备树做了本地修改，直接复制到 `device/unisoc/p7885/` 即可。
@@ -135,7 +135,7 @@ fastboot reboot recovery
 | 参数 | 值 |
 |---|---|
 | MANIFEST_BRANCH | `12.1` |
-| DEVICE_TREE_URL | `https://github.com/byf3332/ZTE-7552N-p7885-devicetree.git` |
+| DEVICE_TREE_URL | `https://github.com/yujing8088/twrp_device_unisoc_p7885.git` |
 | DEVICE_TREE_BRANCH | `main` |
 | DEVICE_PATH | `device/unisoc/p7885` |
 | DEVICE_NAME | `p7885` |

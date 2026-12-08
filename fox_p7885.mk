@@ -18,7 +18,7 @@
 # 	Please maintain this if you use this script or any part of it
 #
 
-# OrangeFox-specific settings for ZTE 7552N (p7885 / Unisoc UMS9620)
+# OrangeFox-specific settings for China Mobile eCloudPad25PDC (p7885 / Unisoc UMS9620)
 #
 # NOTE: device-tree configuration variables use the OF_* prefix
 # (OrangeFox R12 / fox_12.1). The FOX_* prefix is only used internally by
@@ -26,7 +26,7 @@
 # envsetup-time environment variables.
 
 # === Screen settings ===
-# ZTE 7552N: recovery framebuffer is 480x854 (portrait).
+# eCloudPad25PDC: recovery framebuffer is 480x854 (portrait).
 # The OrangeFox theme base resolution is 1080x1920, so the GUI scales
 # uniformly by ~0.444 on both axes. DO NOT set OF_SCREEN_H here: forcing it
 # to 854 makes the height scale 1.0 while width stays 0.444 -> 2.25x horizontal

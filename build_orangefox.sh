@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# build_orangefox.sh - One-click OrangeFox build script for ZTE 7552N (p7885)
+# build_orangefox.sh - One-click OrangeFox build script for China Mobile eCloudPad25PDC (p7885)
 #
 # Usage:  bash build_orangefox.sh [--sync-only] [--build-only] [--full]
 #
@@ -13,7 +13,7 @@ set -e
 OF_BRANCH="12.1"
 OF_SYNC_DIR="${HOME}/OrangeFox_sync"
 OF_BUILD_DIR="${HOME}/fox_12.1"
-DEVICE_TREE_URL="https://github.com/byf3332/ZTE-7552N-p7885-devicetree.git"
+DEVICE_TREE_URL="https://github.com/yujing8088/twrp_device_unisoc_p7885.git"
 DEVICE_TREE_BRANCH="main"
 DEVICE_PATH="device/unisoc/p7885"
 DEVICE_NAME="p7885"
@@ -22,7 +22,7 @@ BUILD_TARGET="vendorbootimage"
 MODE="${1:---full}"
 
 echo "============================================"
-echo "  OrangeFox Build - ZTE 7552N (p7885)"
+echo "  OrangeFox Build - China Mobile eCloudPad25PDC (p7885)"
 echo "  Branch: OrangeFox-${OF_BRANCH}"
 echo "  Target: ${BUILD_TARGET}"
 echo "============================================"
