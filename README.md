@@ -1,46 +1,42 @@
-# TWRP/OrangeFox device tree for China Mobile eCloudPad25PDC (p7885)
+# 中国移动 eCloudPad25PDC（p7885）TWRP/OrangeFox 设备树
 
-Based on the Unisoc UMS9620 device tree by byf3332 (ZTE 7552N template), adapted for the China Mobile eCloudPad25PDC.
+本设备树基于 byf3332 的紫光展锐 UMS9620 设备树（ZTE 7552N 模板），针对中国移动 eCloudPad25PDC 平板适配。
 
-This repository contains the OrangeFox Recovery (TWRP-based, fox_12.1 / R12)
-device tree for the China Mobile eCloudPad25PDC tablet (`p7885`, `uis7885_2h10`, Unisoc UMS9620 / P7885).
+本仓库包含 OrangeFox Recovery（基于 TWRP，fox_12.1 / R12）的设备树，适用于中国移动 eCloudPad25PDC 平板（`p7885`、`uis7885_2h10`，紫光展锐 UMS9620 / P7885）。
 
-## Status
+## 当前状态
 
-**Functional** — builds a working OrangeFox 12.1 `vendor_boot` image.
-Decryption, backup/restore, MTP, adb and Magisk work. The previous
-"infinite recovery loop" bug is fixed (see below).
+**可用** —— 可以编译出正常工作的 OrangeFox 12.1 `vendor_boot` 镜像。数据解密、备份/恢复、MTP、adb 和 Magisk 均已验证可用。此前的"无限重启进 recovery"问题已修复（见下文）。
 
-Known limitations are listed in [Known Issues](#known-issues).
+已知限制见 [已知问题](#已知问题)。
 
-## Device specifications
+## 设备参数
 
-| Component | Value |
+| 项目 | 值 |
 | --- | --- |
-| Device | China Mobile eCloudPad25PDC |
-| Product | eCloudPad25PDC (`p7885`) |
-| Platform | Unisoc UMS9620 |
-| Board | uis7885_2h10 (platform ums9620) |
-| Android version | Android 13 |
-| Architecture | arm64 |
-| Partition scheme | A/B |
-| Recovery location | `vendor_boot` |
-| Vendor boot header | Version 4 |
-| Vendor boot partition size | 104857600 bytes |
-| Vendor ramdisk compression | Legacy LZ4 |
+| 设备 | 中国移动 eCloudPad25PDC |
+| 产品 | eCloudPad25PDC（`p7885`） |
+| 平台 | 紫光展锐 UMS9620 |
+| 主板 | uis7885_2h10（平台 ums9620） |
+| Android 版本 | Android 13 |
+| 架构 | arm64 |
+| 分区方案 | A/B |
+| Recovery 位置 | `vendor_boot` |
+| vendor_boot 头部版本 | Version 4 |
+| vendor_boot 分区大小 | 104857600 字节 |
+| vendor ramdisk 压缩方式 | 传统 LZ4 |
 
-## Boot image layout
+## 启动镜像布局
 
-The device has no standalone recovery partition. Recovery resources are stored
-in `vendor_boot` using the stock layout:
+本设备没有独立的 recovery 分区，recovery 资源按原厂布局存放在 `vendor_boot` 中：
 
-- one vendor ramdisk table entry of type `PLATFORM`
-- no separate `RECOVERY` vendor ramdisk fragment
-- no separate `DLKM` vendor ramdisk fragment
-- generic kernel image boot flow
-- stock device tree blob
+- 只有一个 `PLATFORM` 类型的 vendor ramdisk 条目
+- 没有单独的 `RECOVERY` vendor ramdisk 片段
+- 没有单独的 `DLKM` vendor ramdisk 片段
+- 使用通用内核镜像（GKI）启动流程
+- 使用原厂设备树二进制文件（DTB）
 
-The corresponding build configuration uses:
+对应的编译配置如下：
 
 ```make
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
@@ -48,112 +44,84 @@ BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
 TARGET_NO_RECOVERY := true
 ```
 
-`BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT` is left unset to preserve the
-single-`PLATFORM` vendor ramdisk layout.
+保持 `BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT` 未设置，以维持单一 `PLATFORM` vendor ramdisk 的布局。
 
-## Implementation
+## 实现细节
 
-The vendor ramdisk is constructed from the stock platform ramdisk and the TWRP
-recovery root.
+vendor ramdisk 由原厂 platform ramdisk 和 TWRP recovery root 共同构建。
 
-The tree includes build-time handling for:
+设备树在编译时处理以下内容：
 
-- stock first-stage ramdisk files and fstab variants
-- stock kernel modules and recovery module load list
-- Virtual A/B and `snapuserd` support
-- Unisoc recovery init and ueventd configuration
-- first-stage fstab preparation
-- ramdisk file permission metadata
-- TWRP recovery SELinux policy and contexts
-- Unisoc configfs USB setup
-- Unisoc DRM/KMS display support
-- ext4, F2FS, EROFS and VFAT filesystems
-- fastbootd and recovery repacking tools
-- Android FBE and metadata encryption support
+- 原厂第一阶段 ramdisk 文件及各类 fstab
+- 原厂内核模块和 recovery 模块加载列表
+- Virtual A/B 与 `snapuserd` 支持
+- 紫光展锐 recovery 的 init 和 ueventd 配置
+- 第一阶段 fstab 准备
+- ramdisk 文件权限元数据
+- TWRP recovery 的 SELinux 策略和上下文
+- 紫光展锐 configfs USB 配置
+- 紫光展锐 DRM/KMS 显示支持
+- ext4、F2FS、EROFs 和 VFAT 文件系统
+- fastbootd 及 recovery 重打包工具
+- Android FBE 与 metadata 加密支持
 
-The display build hook installs TeamWin's generic DRM/KMS backend before
-`libminuitwrp` is compiled. The backend uses standard KMS CRTC and page-flip
-operations suitable for the device's `sprd-drm` driver.
+显示相关的编译钩子会在编译 `libminuitwrp` 之前安装 TeamWin 的通用 DRM/KMS 后端。该后端使用标准 KMS CRTC 和 page-flip 操作，适配本机的 `sprd-drm` 驱动。
 
-## Recovery bootloop fix (BCB / misc workaround)
+## recovery 无限重启修复（BCB / misc 处理）
 
-The Unisoc UMS9620 bootloader stores a `boot-recovery` command in the **misc**
-partition's Bootloader Control Block (BCB). OrangeFox/TWRP's own
-`clear_bootloader_message()` path does not reliably clear this flag on this
-device, so after entering recovery once the phone would re-enter recovery on
-every subsequent reboot (including "Reboot to system" and "Reboot to bootloader"
-from recovery) — an infinite recovery loop.
+紫光展锐 UMS9620 的 bootloader 会把 `boot-recovery` 命令写入 **misc** 分区的 Bootloader Control Block（BCB）。OrangeFox/TWRP 自带的 `clear_bootloader_message()` 在这台设备上无法可靠清除该标记，导致进入一次 recovery 后，之后每次重启（包括从 recovery 里点"重启到系统"和"重启到 bootloader"）都会再次进入 recovery，形成死循环。
 
-This tree fixes it at the ramdisk level:
+本设备树在 ramdisk 层面修复了这个问题：
 
-- `recovery/root/clear_bcb.sh` zeroes the BCB command field (first 32 bytes of
-  `/dev/block/by-name/misc`) using a robust `dd`/misc-path lookup.
-- `recovery/root/init.recovery.common.rc` starts the `clear_bcb` service from
-  the **`on property:ro.bootmode=recovery`** block (the only block that reliably
-  fires in this recovery's init; `on boot` does **not** fire here), so the
-  `boot-recovery` flag is cleared every time recovery starts. After that, the
-  next reboot goes to the system instead of looping.
+- `recovery/root/clear_bcb.sh` 通过健壮的 `dd` / misc 路径查找，把 BCB 命令字段（`/dev/block/by-name/misc` 的前 32 字节）清零。
+- `recovery/root/init.recovery.common.rc` 在 **`on property:ro.bootmode=recovery`** 代码块中启动 `clear_bcb` 服务（该 recovery 的 init 中只有这个代码块会可靠触发，`on boot` 不会触发），因此每次进入 recovery 都会清除 `boot-recovery` 标记，之后重启就会正常进系统。
 
-> Note: hooking `clear_bcb` to `on boot` does not work on this device — only
-> `on property:ro.bootmode=recovery` is triggered by the recovery init.
+> 注意：在这台设备上把 `clear_bcb` 挂到 `on boot` 是无效的，只有 `on property:ro.bootmode=recovery` 会被 recovery init 触发。
 
-If you ever get stuck in the loop with an older image, the escape is:
-`fastboot erase misc` (clears the whole misc partition), or from recovery
-`adb shell dd if=/dev/zero of=/dev/block/by-name/misc bs=1 count=32 conv=notrunc`
-followed by `adb reboot`.
+需要注意的是，该脚本只清除 `boot-recovery`，**会保留 `boot-fastboot` 标记**——TWRP 进入 fastbootd 依赖这个标记，早期版本把它一起清掉会导致进不去 fastboot。
 
-## Screen / UI notes
+如果旧镜像导致你卡在这个循环里，解决办法是：`fastboot erase misc`（清空整个 misc 分区），或者在 recovery 中执行 `adb shell dd if=/dev/zero of=/dev/block/by-name/misc bs=1 count=32 conv=notrunc`，然后 `adb reboot`。
 
-The recovery framebuffer is 480x854 (portrait). The OrangeFox theme base
-resolution is 1080x1920, so the GUI scales uniformly by ~0.444 on both axes.
+## 屏幕 / 界面说明
 
-**Do not set `OF_SCREEN_H`** in `fox_p7885.mk`: forcing it to 854 makes the
-height scale 1.0 while the width stays 0.444, producing a 2.25x horizontal
-stretch (stretched icons, oversized bottom bar, broken keyboard scaling).
-Letting `OF_SCREEN_H` default to 1920 keeps the aspect ratio uniform.
-`OF_STATUS_H` is in theme-base px (1920-tall); `54` ≈ 24 physical px.
+recovery 的 framebuffer 是 480x854（竖屏）。OrangeFox 主题基准分辨率是 1080x1920，所以界面会按约 0.444 的比例在两个轴上等比缩放。
 
-## Known Issues
+**不要在 `fox_p7885.mk` 中设置 `OF_SCREEN_H`**：强制设为 854 会让高度缩放变成 1.0，而宽度仍为 0.444，造成 2.25 倍的横向拉伸（图标被拉长、底栏过大、键盘缩放异常）。保持 `OF_SCREEN_H` 默认的 1920 才能维持等比。`OF_STATUS_H` 使用的是主题基准像素（以 1920 高为基准），`54` 约等于 24 个物理像素。
 
-### 1. "Reboot to Fastboot" enters recovery instead of fastbootd
-`TW_INCLUDE_FASTBOOTD := true` is enabled and the `fastbootd` binary is present
-in the ramdisk at `/system/bin/fastbootd`, but the Unisoc UMS9620 bootloader
-does not appear to support userspace `fastbootd` mode (`reboot fastboot`), so it
-boots `vendor_boot` in recovery mode instead. This is a bootloader/firmware
-limitation, not a ramdisk bug.
+屏幕方向与触摸是配套的：面板硬件方向和内核触摸坐标都经过 180° 翻转，因此 TWRP 侧需要保持 180° 旋转，两者才能对齐。**不要修改旋转设置**。
 
-**Workaround:** reach the bootloader's `fastboot` (not fastbootd) mode via the
-hardware key combo (Power + Vol Down at boot) or `adb reboot bootloader`. All
-standard `fastboot` commands (flash, boot, etc.) work there.
+## 已知问题
 
-### 2. Data (FBE) user-0 not decrypted after metadata decryption
-On boot the recovery decrypts the metadata-encrypted `/data`
-(`/dev/block/dm-6`) and mounts it, then attempts File-Based Encryption (FBE)
-decryption for user 0. If the device has a lock screen, user-0 decryption
-requires the lock-screen credential (PIN / pattern / password) at the recovery
-decryption prompt. Until that is entered, `User 0 is not decrypted` and the
-per-user files remain encrypted — this is expected FBE behavior, not a failure.
+### 1. fastbootd 切换（已修复）
 
-**If decryption appears to fail:** make sure you enter the correct lock-screen
-credential when the prompt appears; a wrong/absent credential leaves user 0
-encrypted. (Metadata decryption itself works.)
+早期版本点"重启到 Fastboot"会回到 recovery 界面或卡死。原因是 `clear_bcb.sh` 清除了 BCB 中的 `boot-fastboot` 标记，且 BCB 读写只认 `by-name/misc` 单一路径。现已修复：脚本只清 `boot-recovery`、保留 `boot-fastboot`，BCB 读写增加了 `/dev/block/sda3` 后备路径。当前实测两种方式（`adb reboot fastboot` 和 TWRP 菜单）都能正常进入 fastbootd。
 
-### 3. Intermittent hang on the OrangeFox logo
-Occasionally entering OrangeFox hangs on the splash/logo and never reaches the
-GUI. This is an intermittent display/theme init race and is not reproducible on
-demand.
+### 2. 数据分区解密（已修复）
 
-**Workaround:** force-reboot (hold Power ~10s) and re-enter recovery. If it
-persists across reboots, re-flash `vendor_boot`.
+早期版本 metadata 解密失败，原因是 ramdisk 中的 `ro.build.version.security_patch` 误写为 `2024-08-05`，而原厂 blob 对应的是 `2025-06-05`，导致 Trusty keymaster 判定密钥 blob 无效（返回 -33）。现已在 `prepare_recovery_ramdisks.py` 中使用原厂真实值 `2025-06-05`，实测解密成功、`/data` 正常挂载。
 
-## Build
+如果设备设置了锁屏，FBE 的 user 0 仍需要在 recovery 的解密提示中输入锁屏密码（PIN / 图案 / 密码）；这是 FBE 的正常行为，不是故障。
 
-Built with the OrangeFox 12.1 (`fox_12.1`) manifest via the
-OrangeFox-Recovery-Builder workflow. Key device flags live in
-`fox_p7885.mk`:
+### 3. OrangeFox 徽标偶发卡住
 
-- `FOX_AB_DEVICE := 1` — A/B device; recovery in `vendor_boot`.
-- `OF_STATUS_H := 54` — status-bar height (see Screen notes).
-- `OF_DEFAULT_KEYMASTER_VERSION := 2.0`, `OF_SKIP_FBE_DECRYPTION := 0` —
-  Unisoc Trusty KeyMint 2.0 / Gatekeeper 1.0 FBE support.
-- `TW_INCLUDE_FASTBOOTD := true`, `TW_INCLUDE_CRYPTO := true`.
+偶尔进入 OrangeFox 时会停在启动画面、进不了图形界面。这是显示/主题初始化的偶发竞态，无法稳定复现。
+
+**解决办法：** 长按电源键约 10 秒强制重启后再次进入 recovery。如果每次都卡住，重新刷入 `vendor_boot`。
+
+## 编译
+
+使用 OrangeFox 12.1（`fox_12.1`）manifest 通过 OrangeFox-Recovery-Builder 工作流编译。主要设备配置在 `fox_p7885.mk` 中：
+
+- `FOX_AB_DEVICE := 1` —— A/B 设备，recovery 位于 `vendor_boot`。
+- `OF_STATUS_H := 54` —— 状态栏高度（见屏幕说明）。
+- `OF_DEFAULT_KEYMASTER_VERSION := 2.0`、`OF_SKIP_FBE_DECRYPTION := 0` —— 支持紫光展锐 Trusty KeyMint 2.0 / Gatekeeper 1.0 的 FBE。
+- `TW_INCLUDE_FASTBOOTD := true`、`TW_INCLUDE_CRYPTO := true`。
+
+## 刷入
+
+```bash
+fastboot flash vendor_boot_a twrp_vendor_boot.img
+fastboot reboot recovery
+```
+
+注意这是 A/B 设备，必须指定 `_a` 槽位（不写会报 `partition size: 0`）。
