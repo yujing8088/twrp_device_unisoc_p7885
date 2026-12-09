@@ -125,3 +125,31 @@ fastboot reboot recovery
 ```
 
 注意这是 A/B 设备，必须指定 `_a` 槽位（不写会报 `partition size: 0`）。
+
+### 4. fastbootd 不枚举（已修复，2026-12-09 验证通过）
+
+fastbootd 界面能进，但主机认不出 USB 设备。根因三层，均已修复：
+
+1. **UDC / 字符串**：`sys.usb.controller` 未设置导致 gadget 不绑定；
+   product 字符串为空导致 Windows 错误 10。已在 `init.recovery.common.rc` /
+   `init.recovery.ums9620_2h10.rc` 设置 `sys.usb.controller=25100000.dwc3`
+   并硬写 product/manufacturer。
+2. **USB 角色被抢**：init 的 `on fs && ro.debuggable=1` 会把 `sys.usb.config`
+   抢回 adb。已加 guard 触发器（`twrp.usb.fastboot=1` 时强制回 fastboot）。
+3. **fastbootd 卡死在 HAL（真凶）**：`FastbootDevice` 构造函数在 USB 初始化
+   之前用阻塞式 `IBootControl::getService()` 等 vendor HAL（recovery 里
+   /vendor 未挂载）→ 永久重试 → FunctionFS 从不初始化 → ffs.ready=0 →
+   gadget 绑定触发器永不满足。已改 `tryGetService()`（见
+   `twrp_patches/core_fastbootd.patch`）。
+
+上游源码补丁放在 `twrp_patches/`（打到 TeamWin android-12.1 的
+`bootable/recovery` / `system/core`）：
+
+| 补丁 | 目标 | 内容 |
+|---|---|---|
+| `core_fastbootd.patch` | system/core | HAL tryGetService + slot_suffix 回退 |
+| `core_reboot.patch` | system/core | reboot 不覆写 BCB |
+| `recovery_manual.patch` | bootable/recovery | USB 看门狗、BCB AOSP 格式、gadget 字符串等 |
+
+已知限制：recovery 内无 BootControl HAL，`fastboot set_active` 不可用；
+刷分区请用显式后缀（如 `boot_a`）。

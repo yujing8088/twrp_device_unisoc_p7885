@@ -85,7 +85,7 @@ _p720s20_pytool() {
 
 _p720s20_patch "${_p720s20_tree_dir}/patches/default_timezone.patch"
 _p720s20_patch "${_p720s20_tree_dir}/patches/load_default_language_before_decrypt.patch"
-_p720s20_patch "${_p720s20_tree_dir}/patches/unisoc_fastboot_bootmode.patch"
+# _p720s20_patch "${_p720s20_tree_dir}/patches/unisoc_fastboot_bootmode.patch"
 _p720s20_patch "${_p720s20_tree_dir}/patches/single_user_decryption_state.patch"
 _p720s20_patch "${_p720s20_tree_dir}/patches/hide_unsupported_advanced_actions.patch"
 _p720s20_patch "${_p720s20_tree_dir}/patches/preserve_boot_fastboot_bcb.patch"

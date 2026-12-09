@@ -152,8 +152,3 @@ TW_INCLUDE_FASTBOOTD := true
 TW_NO_SCREEN_TIMEOUT := true
 TARGET_USES_LOGD := true
 TWRP_INCLUDE_LOGCAT := true
-
-# P7885 panel is physically inverted 180 degrees
-
-# P7885 panel is physically inverted 180 degrees
-TW_ROTATION := 180

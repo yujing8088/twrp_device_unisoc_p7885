@@ -2,6 +2,8 @@
 # eCloudPad USB host recognition: must be set before init.recovery.common.rc
 on early-init
     setprop ro.product.formatmodel "eCloudPad 25PDC"
+    # Real UDC name; needed before any gadget UDC bind (fastbootd/adb).
+    setprop sys.usb.controller 25100000.dwc3
 # Device wrapper for the stock Unisoc recovery init fragment.
 import /init.recovery.common.rc
 

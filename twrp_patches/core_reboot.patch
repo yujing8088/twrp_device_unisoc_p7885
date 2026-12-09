@@ -1,0 +1,14 @@
+diff --git a/reboot/reboot.c b/reboot/reboot.c
+index fe763a8..cb8dcb5 100644
+--- a/reboot/reboot.c
++++ b/reboot/reboot.c
+@@ -56,7 +56,8 @@ int main(int argc, char* argv[]) {
+ 
+     if (argc > optind)
+         optarg = argv[optind];
+-    if (!optarg || !optarg[0]) optarg = "shell";
++    // p7885: an argument-less adb reboot must use the normal reboot target.
++    if (!optarg) optarg = "";
+ 
+     prop_len = snprintf(property_val, sizeof(property_val), "%s,%s", cmd, optarg);
+     if (prop_len >= sizeof(property_val)) {

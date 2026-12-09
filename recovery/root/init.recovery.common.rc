@@ -63,7 +63,7 @@ on init
     mkdir /config/usb_gadget/g1/strings/0x409 0770 shell shell
     write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.serialno}
     write /config/usb_gadget/g1/strings/0x409/manufacturer Unisoc
-    write /config/usb_gadget/g1/strings/0x409/product "${ro.product.formatmodel}"
+    write /config/usb_gadget/g1/strings/0x409/product "eCloudPad 25PDC"
     mkdir /config/usb_gadget/g1/configs/b.1 0770 shell shell
     mkdir /config/usb_gadget/g1/configs/b.1/strings/0x409 0770 shell shell
     write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "Conf 1"
@@ -101,6 +101,9 @@ on init
 
 on boot
     setprop persist.twrp.rotation 180
+    # Real UDC name (25100000.dwc3). Without it every
+    # "write .../g1/UDC" fails and fastbootd/adb never enumerate.
+    setprop sys.usb.controller 25100000.dwc3
     setprop sys.usb.configfs 1
     write /sys/block/mmcblk0boot0/force_ro 0
     write /sys/block/mmcblk0boot1/force_ro 0
@@ -240,3 +243,19 @@ service clear_bcb /sbin/sh /clear_bcb.sh
     disabled
     oneshot
     seclabel u:r:su:s0
+
+# Hard-write gadget strings once configfs is up (spaced property
+# values never land in configfs -> empty product -> Windows error 10).
+on property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/strings/0x409/product "eCloudPad 25PDC"
+    write /config/usb_gadget/g1/strings/0x409/manufacturer "Unisoc"
+    write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.serialno}
+
+# Fastbootd USB-role guard: recovery startupArgs / GUI sets
+# twrp.usb.fastboot=1; if init's debuggable trigger then forces
+# sys.usb.config back to adb, immediately restore the fastboot role
+# so the ffs.fastboot gadget binds and the host can see the device.
+on property:sys.usb.config=adb && property:twrp.usb.fastboot=1
+    setprop sys.usb.controller 25100000.dwc3
+    setprop sys.usb.config none
+    setprop sys.usb.config fastboot

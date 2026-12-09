@@ -1,0 +1,32 @@
+diff --git a/fastboot/device/fastboot_device.cpp b/fastboot/device/fastboot_device.cpp
+index 64a934d..11ed80f 100644
+--- a/fastboot/device/fastboot_device.cpp
++++ b/fastboot/device/fastboot_device.cpp
+@@ -63,9 +63,9 @@ FastbootDevice::FastbootDevice()
+               {FB_CMD_SNAPSHOT_UPDATE, SnapshotUpdateHandler},
+               {FB_CMD_FETCH, FetchHandler},
+       }),
+-      boot_control_hal_(IBootControl::getService()),
+-      health_hal_(get_health_service()),
+-      fastboot_hal_(IFastboot::getService()),
++      boot_control_hal_(IBootControl::tryGetService()),
++      health_hal_(::android::hardware::health::V2_0::IHealth::tryGetService()),
++      fastboot_hal_(IFastboot::tryGetService()),
+       active_slot_("") {
+     if (android::base::GetProperty("fastbootd.protocol", "usb") == "tcp") {
+         transport_ = std::make_unique<ClientTcpTransport>();
+@@ -99,9 +99,12 @@ std::string FastbootDevice::GetCurrentSlot() {
+     if (!active_slot_.empty()) {
+         return active_slot_;
+     }
+-    // Non-A/B devices must not have boot control HALs.
++    // Non-A/B devices must not have boot control HALs. In recovery the HAL
++    // (vendor.sprd.hardware.boot@1.2) lives on /vendor and is usually
++    // absent; fall back to the bootloader slot suffix so A/B partition
++    // resolution still works.
+     if (!boot_control_hal_) {
+-        return "";
++        return android::base::GetProperty("ro.boot.slot_suffix", "");
+     }
+     std::string suffix;
+     auto cb = [&suffix](hidl_string s) { suffix = s; };

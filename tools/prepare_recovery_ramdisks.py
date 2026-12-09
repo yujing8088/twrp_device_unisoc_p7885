@@ -61,11 +61,12 @@ STOCK_ANDROID_SDK = "33"
 def set_property(path: Path, name: str, value: str) -> None:
     lines = path.read_text().splitlines()
     prefix = name + "="
-    matches = [i for i, line in enumerate(lines) if line.startswith(prefix)]
-    if not matches:
-        lines.append(prefix + value)
-    else:
-        lines[matches[0]] = prefix + value
+    matches = [index for index, line in enumerate(lines) if line.startswith(prefix)]
+    if len(matches) != 1:
+        raise SystemExit(
+            f"expected exactly one {name} entry in {path}, found {len(matches)}"
+        )
+    lines[matches[0]] = prefix + value
     path.write_text("\n".join(lines) + "\n")
 
 
@@ -88,7 +89,9 @@ def main() -> None:
     for relative in REQUIRED_TWRP_FILES:
         path = recovery_root / relative
         if not path.is_file():
-            print(f"WARNING: recovery file missing (non-fatal): {path}")
+            raise SystemExit(
+                f"required TWRP recovery file is missing: {path}"
+            )
 
     prop_default = recovery_root / "prop.default"
     set_property(
@@ -107,8 +110,9 @@ def main() -> None:
 
     for relative in STOCK_SERVICE_CONTEXTS:
         path = vendor_root / relative
-        if path.is_file():
-            path.unlink()
+        if not path.is_file():
+            raise SystemExit(f"stock service-context file is missing: {path}")
+        path.unlink()
 
     for relative in TWRP_MOUNT_POINT_LINKS:
         stock_path = vendor_root / relative
